@@ -50,4 +50,11 @@ ALLOW:12345678+yourhandle@users.noreply.github.com
   icacls "$env:USERPROFILE\.yq-privacy\denylist.txt" /inheritance:r /grant:r "${env:USERNAME}:(F)"
   ```
 - **不要在对话或日志中打印词表内容**：本技能脚本保证绝不回显词表命中原文，仅输出 `[DENYLIST:Px]`。
-- **换机提示**：私有词表不会随 `Skill-hub` 同步。在新机器安装本技能后，务必先创建本机私有词表，否则门禁会按 fail-closed 规则阻断所有公开操作。
+- **换机提示**：私有词表不会随 `Skill-hub` 同步。在新机器安装本技能后，务必先创建本机私有词表，否则门禁会按 fail-closed 规则阻断所有公开操作（包括全局 pre-push hook 拦下的每一次 push）。
+
+## 已确认内容记忆（approved.tsv）
+
+- **路径**：`%USERPROFILE%\.yq-privacy\approved.tsv`，可用环境变量 `YQ_PRIVACY_APPROVALS` 或参数 `--approvals` 覆盖。
+- **内容**：每行 `<内容哈希前16位>:<规则名>\t<分级>\t<时间>`。只存哈希，不存原文、文件名或 URL。
+- **写入**：只能通过 `--approve <key...>` 写入，且只接受 P2 / MANUAL 规则；P0、P1、SECRET 的 key 会被拒绝。
+- **失效**：文件内容变动 1 个字节，哈希就会变化，旧记录自然失效。想撤销某条确认时，直接删除对应行即可。
